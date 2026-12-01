@@ -1,0 +1,78 @@
+// Data da viagem: 10/09/2027 às 08:25 (horário de Brasília, UTC-3)
+const TARGET = new Date("2027-09-10T08:25:00-03:00");
+// Início da contagem (usado para a barra de progresso da rota)
+const START = new Date("2026-12-01T00:00:00-03:00");
+
+const els = {
+  days: document.getElementById("days"),
+  hours: document.getElementById("hours"),
+  minutes: document.getElementById("minutes"),
+  seconds: document.getElementById("seconds"),
+  message: document.getElementById("message"),
+  fill: document.getElementById("progress-fill"),
+  plane: document.getElementById("progress-plane"),
+  pct: document.getElementById("progress-text"),
+  today: document.getElementById("today-label"),
+};
+
+const MESSAGES = [
+  [1, "É amanhã! Confere o passaporte. 🛂"],
+  [7, "Última semana! Hora de fazer as malas. 🧳"],
+  [30, "Menos de um mês! Já dá pra sentir o cheiro de aeroporto. ✈️"],
+  [100, "Contagem de dois dígitos chegando... 🌍"],
+  [Infinity, "Cada segundo a menos é um passo mais perto do embarque. 🗺️"],
+];
+
+els.today.textContent = new Date()
+  .toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })
+  .replace(/\./g, "")
+  .toUpperCase();
+
+function setNum(el, value, size = 2) {
+  const text = String(value).padStart(size, "0");
+  if (el.textContent !== text) {
+    el.textContent = text;
+    el.classList.remove("flip");
+    void el.offsetWidth; // reinicia a animação
+    el.classList.add("flip");
+  }
+}
+
+function tick() {
+  const now = Date.now();
+  const diff = TARGET - now;
+
+  if (diff <= 0) {
+    setNum(els.days, 0, 3);
+    setNum(els.hours, 0);
+    setNum(els.minutes, 0);
+    setNum(els.seconds, 0);
+    document.body.classList.add("arrived");
+    els.message.textContent = "Chegou o dia! Boa viagem! ✈️🌴";
+    updateProgress(1);
+    clearInterval(timer);
+    return;
+  }
+
+  const s = Math.floor(diff / 1000);
+  const days = Math.floor(s / 86400);
+  setNum(els.days, days, 3);
+  setNum(els.hours, Math.floor((s % 86400) / 3600));
+  setNum(els.minutes, Math.floor((s % 3600) / 60));
+  setNum(els.seconds, s % 60);
+
+  els.message.textContent = MESSAGES.find(([limit]) => days < limit)[1];
+
+  const total = TARGET - START;
+  updateProgress(Math.min(Math.max((now - START) / total, 0), 1));
+}
+
+function updateProgress(p) {
+  const pct = (p * 100).toFixed(1) + "%";
+  els.fill.style.width = pct;
+  els.plane.style.left = pct;
+  els.pct.textContent = pct;
+}
+
+const timer = setInterval(tick, 1000);
+tick();
