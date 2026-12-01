@@ -23,10 +23,14 @@ const MESSAGES = [
   [Infinity, "Cada segundo a menos é um passo mais perto do embarque. 🗺️"],
 ];
 
-els.today.textContent = new Date()
-  .toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })
-  .replace(/\./g, "")
-  .toUpperCase();
+// Atualiza o texto de "HOJE" (só mexe no DOM quando o dia muda)
+function updateToday() {
+  const label = new Date()
+    .toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })
+    .replace(/\./g, "")
+    .toUpperCase();
+  if (els.today.textContent !== label) els.today.textContent = label;
+}
 
 function setNum(el, value, size = 2) {
   const text = String(value).padStart(size, "0");
@@ -39,6 +43,8 @@ function setNum(el, value, size = 2) {
 }
 
 function tick() {
+  updateToday(); // troca a data sozinha quando passa da meia-noite
+
   const now = Date.now();
   const diff = TARGET - now;
 
