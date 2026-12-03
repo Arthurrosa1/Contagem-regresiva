@@ -198,5 +198,12 @@ body {
   .countdown { gap: 4px; }
   .sep { display: none; }
   .barcode { display: none; }
-  .ticket-foot { justify-content: space-around; }
+  .ticket-head { padding: 16px 20px; gap: 12px; }
+  .label { text-align: right; }
+  /* rodapé em grade 2x2: PORTÃO | ASSENTOS / EMBARQUE | PERCORRIDO */
+  .ticket-foot {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px 20px; padding: 20px 24px;
+  }
+  .info:nth-child(even) { align-items: flex-end; text-align: right; }
 }
