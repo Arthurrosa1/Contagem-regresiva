@@ -117,11 +117,43 @@ body {
   content: ""; position: absolute; left: 0; right: 0; top: 50%;
   height: 1px; background: rgba(0, 0, 0, .45);
 }
-.num.flip { animation: flip .35s ease; }
-@keyframes flip {
-  0%   { transform: rotateX(0); }
-  50%  { transform: rotateX(80deg); }
-  100% { transform: rotateX(0); }
+/* Split-flap: metade de cima cai e revela o próximo número, como calendário */
+.num { perspective: 400px; }
+.num .sizer { visibility: hidden; }
+.num::after { z-index: 3; }
+.half {
+  position: absolute; left: 0; right: 0; height: 50%;
+  overflow: hidden; background: inherit;
+}
+.half > span {
+  position: absolute; left: 0; right: 0; height: 200%;
+  display: flex; align-items: center; justify-content: center;
+}
+.half.top { top: 0; border-radius: 12px 12px 0 0; }
+.half.top > span { top: 0; }
+.half.bottom { bottom: 0; border-radius: 0 0 12px 12px; }
+.half.bottom > span { bottom: 0; }
+
+.flap-top {
+  z-index: 2; transform-origin: bottom; backface-visibility: hidden;
+  animation: flap-top .25s ease-in forwards;
+}
+.flap-bottom {
+  z-index: 2; transform-origin: top; backface-visibility: hidden;
+  transform: rotateX(90deg);
+  animation: flap-bottom .25s ease-out .25s forwards;
+}
+@keyframes flap-top {
+  from { transform: rotateX(0); filter: brightness(1); }
+  to   { transform: rotateX(-90deg); filter: brightness(.6); }
+}
+@keyframes flap-bottom {
+  from { transform: rotateX(90deg); filter: brightness(.6); }
+  to   { transform: rotateX(0); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flap-top { display: none; }
+  .flap-bottom { animation: none; transform: none; }
 }
 .name {
   margin-top: 8px; font-size: .75rem; text-transform: uppercase;

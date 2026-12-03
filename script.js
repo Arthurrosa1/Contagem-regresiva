@@ -32,14 +32,24 @@ function updateToday() {
   if (els.today.textContent !== label) els.today.textContent = label;
 }
 
+// Painel split-flap: a metade de cima (número antigo) cai e a de baixo
+// (número novo) desce no lugar, como virar a folha de um calendário.
 function setNum(el, value, size = 2) {
   const text = String(value).padStart(size, "0");
-  if (el.textContent !== text) {
-    el.textContent = text;
-    el.classList.remove("flip");
-    void el.offsetWidth; // reinicia a animação
-    el.classList.add("flip");
-  }
+  const old = el.dataset.value;
+  if (old === text) return;
+  el.dataset.value = text;
+
+  const half = (pos, v, extra = "") =>
+    `<span class="half ${pos} ${extra}"><span>${v}</span></span>`;
+
+  el.innerHTML =
+    `<span class="sizer">${text}</span>` +
+    half("top", text) +
+    half("bottom", old ?? text) +
+    (old === undefined
+      ? half("bottom", text) // primeira vez: sem animação
+      : half("top", old, "flap-top") + half("bottom", text, "flap-bottom"));
 }
 
 function tick() {
