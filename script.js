@@ -52,8 +52,44 @@ function setNum(el, value, size = 2) {
       : half("top", old, "flap-top") + half("bottom", text, "flap-bottom"));
 }
 
+// Modo noite: das 19h às 6h (horário do aparelho) o céu vira noite.
+// Clicar no sol/lua inverte o tema até o próximo horário de troca (19h ou 6h).
+let manualFlip = false;
+let lastAutoNight = null;
+
+function updateTheme() {
+  const h = new Date().getHours();
+  const autoNight = h >= 19 || h < 6;
+  if (autoNight !== lastAutoNight) manualFlip = false; // virou o horário: volta ao automático
+  lastAutoNight = autoNight;
+  document.body.classList.toggle("night", autoNight !== manualFlip);
+}
+
+for (const id of ["sun", "moon"]) {
+  document.getElementById(id).addEventListener("click", () => {
+    manualFlip = !manualFlip;
+    updateTheme();
+  });
+}
+
+// Estrelas em posições aleatórias, cada uma piscando num ritmo diferente
+function createStars(count = 90) {
+  const box = document.getElementById("stars");
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement("span");
+    const size = Math.random() * 2 + 1;
+    star.className = "star";
+    star.style.cssText =
+      `left:${Math.random() * 100}%;top:${Math.random() * 85}%;` +
+      `width:${size}px;height:${size}px;` +
+      `animation-delay:${-Math.random() * 3}s;animation-duration:${2 + Math.random() * 3}s`;
+    box.appendChild(star);
+  }
+}
+
 function tick() {
   updateToday(); // troca a data sozinha quando passa da meia-noite
+  updateTheme();
 
   const now = Date.now();
   const diff = TARGET - now;
@@ -90,5 +126,6 @@ function updateProgress(p) {
   els.pct.textContent = pct;
 }
 
+createStars();
 const timer = setInterval(tick, 1000);
 tick();
