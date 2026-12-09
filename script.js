@@ -16,12 +16,23 @@ const els = {
 };
 
 const MESSAGES = [
-  [1, "É amanhã! Confere o passaporte. 🛂"],
   [7, "Última semana! Hora de fazer as malas. 🧳"],
   [30, "Menos de um mês! Já dá pra sentir o cheiro de aeroporto. ✈️"],
   [100, "Contagem de dois dígitos chegando... 🌍"],
   [Infinity, "Cada segundo a menos é um passo mais perto do embarque. 🗺️"],
 ];
+
+// Data do calendário em Brasília, no formato AAAA-MM-DD
+const dateInBrasilia = (t) =>
+  new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+
+// "É hoje" / "É amanhã" pela data do calendário, antes das outras faixas
+function pickMessage(now, days) {
+  const target = dateInBrasilia(TARGET);
+  if (dateInBrasilia(now) === target) return "É hoje! Confere o passaporte e bora pro aeroporto. 🛂";
+  if (dateInBrasilia(now + 86400000) === target) return "É amanhã! Confere o passaporte. 🛂";
+  return MESSAGES.find(([limit]) => days < limit)[1];
+}
 
 // Atualiza o texto de "HOJE" (só mexe no DOM quando o dia muda)
 function updateToday() {
@@ -119,7 +130,7 @@ function tick() {
   // contagem no título da aba, ex.: "274d 13h 05m ✈ Viagem"
   setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m ✈ Viagem`);
 
-  els.message.textContent = MESSAGES.find(([limit]) => days < limit)[1];
+  els.message.textContent = pickMessage(now, days);
 
   const total = TARGET - START;
   updateProgress(Math.min(Math.max((now - START) / total, 0), 1));
