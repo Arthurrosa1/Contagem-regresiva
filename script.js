@@ -102,21 +102,32 @@ function tick() {
     document.body.classList.add("arrived");
     els.message.textContent = "Chegou o dia! Boa viagem! ✈️🌴";
     updateProgress(1);
+    setTitle("Boa viagem! ✈️");
     clearInterval(timer);
     return;
   }
 
   const s = Math.floor(diff / 1000);
   const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
   setNum(els.days, days, 3);
-  setNum(els.hours, Math.floor((s % 86400) / 3600));
-  setNum(els.minutes, Math.floor((s % 3600) / 60));
+  setNum(els.hours, hours);
+  setNum(els.minutes, minutes);
   setNum(els.seconds, s % 60);
+
+  // contagem no título da aba, ex.: "274d 13h 05m ✈ Viagem"
+  setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m ✈ Viagem`);
 
   els.message.textContent = MESSAGES.find(([limit]) => days < limit)[1];
 
   const total = TARGET - START;
   updateProgress(Math.min(Math.max((now - START) / total, 0), 1));
+}
+
+// só mexe no título quando o texto muda
+function setTitle(text) {
+  if (document.title !== text) document.title = text;
 }
 
 function updateProgress(p) {
