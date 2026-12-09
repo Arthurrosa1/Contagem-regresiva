@@ -191,7 +191,7 @@ function tick() {
     document.body.classList.add("arrived");
     els.message.textContent = "Chegou o dia! Boa viagem! ✈️🌴";
     updateProgress(1);
-    setTitle("Boa viagem! ✈️");
+    setTitle("Boa viagem!");
     createConfetti();
     clearInterval(timer);
     return;
@@ -213,8 +213,8 @@ function tick() {
     setNum(els.seconds, s % 60);
   }
 
-  // contagem no título da aba, ex.: "274d 13h 05m ✈ Viagem"
-  setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m ✈ Viagem`);
+  // contagem no título da aba, ex.: "274d 13h 05m" (o favicon já mostra o avião)
+  setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m`);
 
   const total = TARGET - START;
   const p = Math.min(Math.max((now - START) / total, 0), 1);
