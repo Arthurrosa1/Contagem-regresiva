@@ -165,3 +165,8 @@ fillTarget();
 createStars();
 const timer = setInterval(tick, 1000);
 tick();
+
+// Em segundo plano o setInterval fica lento: atualiza na hora ao voltar para a aba
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") tick();
+});
