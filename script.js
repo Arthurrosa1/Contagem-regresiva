@@ -17,20 +17,28 @@ const els = {
 
 const MESSAGES = [
   [7, "Última semana! Hora de fazer as malas. 🧳"],
+  [14, "Menos de duas semanas! Já pode separar a roupa. 👕"],
   [30, "Menos de um mês! Já dá pra sentir o cheiro de aeroporto. ✈️"],
+  [60, "Menos de dois meses! A reta final começou. 🏁"],
   [100, "Contagem de dois dígitos chegando... 🌍"],
+  [200, "Menos de 200 dias! O roteiro já tá tomando forma. 📍"],
   [Infinity, "Cada segundo a menos é um passo mais perto do embarque. 🗺️"],
 ];
+
+// Mensagem especial perto da metade da rota (perde só para a última semana)
+const HALFWAY = [0.5, 0.52, "Metade do caminho! 🎉"];
 
 // Data do calendário em Brasília, no formato AAAA-MM-DD
 const dateInBrasilia = (t) =>
   new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
 // "É hoje" / "É amanhã" pela data do calendário, antes das outras faixas
-function pickMessage(now, days) {
+function pickMessage(now, days, p) {
   const target = dateInBrasilia(TARGET);
   if (dateInBrasilia(now) === target) return "É hoje! Confere o passaporte e bora pro aeroporto. 🛂";
   if (dateInBrasilia(now + 86400000) === target) return "É amanhã! Confere o passaporte. 🛂";
+  const [from, to, halfMsg] = HALFWAY;
+  if (days >= 7 && p >= from && p < to) return halfMsg;
   return MESSAGES.find(([limit]) => days < limit)[1];
 }
 
@@ -130,10 +138,12 @@ function tick() {
   // contagem no título da aba, ex.: "274d 13h 05m ✈ Viagem"
   setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m ✈ Viagem`);
 
-  els.message.textContent = pickMessage(now, days);
-
   const total = TARGET - START;
-  updateProgress(Math.min(Math.max((now - START) / total, 0), 1));
+  const p = Math.min(Math.max((now - START) / total, 0), 1);
+
+  els.message.textContent = pickMessage(now, days, p);
+
+  updateProgress(p);
 }
 
 // só mexe no título quando o texto muda
