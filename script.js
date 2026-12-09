@@ -42,6 +42,52 @@ function pickMessage(now, days, p) {
   return MESSAGES.find(([limit]) => days < limit)[1];
 }
 
+// Modos de exibição (clique na contagem alterna): rótulos de cada unidade
+const MODES = {
+  dhms: ["dias", "horas", "minutos", "segundos"],
+  weeks: ["semanas", "dias"],
+  weekends: ["fins de semana"],
+};
+let mode = MODES[localStorage.getItem("mode")] ? localStorage.getItem("mode") : "dhms";
+const countdown = document.getElementById("countdown");
+
+// Mostra só as unidades do modo atual e troca os rótulos
+function applyMode() {
+  const labels = MODES[mode];
+  countdown.querySelectorAll(".unit").forEach((unit, i) => {
+    unit.hidden = i >= labels.length;
+    unit.querySelector(".name").textContent = labels[i] ?? "";
+    delete unit.querySelector(".num").dataset.value; // força redesenho sem animação
+  });
+  countdown.querySelectorAll(".sep").forEach((sep, i) => (sep.hidden = i >= labels.length - 1));
+}
+
+function nextMode() {
+  const keys = Object.keys(MODES);
+  mode = keys[(keys.indexOf(mode) + 1) % keys.length];
+  localStorage.setItem("mode", mode);
+  applyMode();
+  tick();
+}
+
+countdown.addEventListener("click", nextMode);
+countdown.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    nextMode();
+  }
+});
+
+// Quantos sábados ainda faltam antes da viagem (conta hoje, se for sábado)
+function saturdaysLeft() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); // próximo sábado
+  let count = 0;
+  for (; d < TARGET; d.setDate(d.getDate() + 7)) count++;
+  return count;
+}
+
 // Atualiza o texto de "HOJE" (só mexe no DOM quando o dia muda)
 function updateToday() {
   const label = new Date()
@@ -130,10 +176,17 @@ function tick() {
   const days = Math.floor(s / 86400);
   const hours = Math.floor((s % 86400) / 3600);
   const minutes = Math.floor((s % 3600) / 60);
-  setNum(els.days, days, 3);
-  setNum(els.hours, hours);
-  setNum(els.minutes, minutes);
-  setNum(els.seconds, s % 60);
+  if (mode === "weeks") {
+    setNum(els.days, Math.floor(days / 7), 3);
+    setNum(els.hours, days % 7);
+  } else if (mode === "weekends") {
+    setNum(els.days, saturdaysLeft(), 3);
+  } else {
+    setNum(els.days, days, 3);
+    setNum(els.hours, hours);
+    setNum(els.minutes, minutes);
+    setNum(els.seconds, s % 60);
+  }
 
   // contagem no título da aba, ex.: "274d 13h 05m ✈ Viagem"
   setTitle(`${days}d ${hours}h ${String(minutes).padStart(2, "0")}m ✈ Viagem`);
@@ -173,6 +226,7 @@ function fillTarget() {
 
 fillTarget();
 createStars();
+applyMode();
 const timer = setInterval(tick, 1000);
 tick();
 
