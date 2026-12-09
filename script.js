@@ -152,6 +152,30 @@ function createStars(count = 90) {
   }
 }
 
+// Chuva de confete quando a contagem zera (fica caindo em loop leve)
+const CONFETTI_COLORS = ["#ff7a45", "#ffd36b", "#4fa3e0", "#9fd3f0", "#ff5d8f", "#5ccf8a"];
+
+function createConfetti(count = 120) {
+  if (document.getElementById("confetti")) return; // só uma vez
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div");
+  box.id = "confetti";
+  box.className = "confetti";
+  box.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("span");
+    const w = 6 + Math.random() * 6;
+    piece.style.cssText =
+      `left:${Math.random() * 100}%;width:${w}px;height:${w * (0.4 + Math.random() * 0.6)}px;` +
+      `background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]};` +
+      `--spin:${(Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 720)}deg;` +
+      `--sway:${(Math.random() - 0.5) * 120}px;` +
+      `animation-delay:${Math.random() * 5}s;animation-duration:${3 + Math.random() * 3}s`;
+    box.appendChild(piece);
+  }
+  document.body.appendChild(box);
+}
+
 function tick() {
   updateToday(); // troca a data sozinha quando passa da meia-noite
   updateTheme();
@@ -168,6 +192,7 @@ function tick() {
     els.message.textContent = "Chegou o dia! Boa viagem! ✈️🌴";
     updateProgress(1);
     setTitle("Boa viagem! ✈️");
+    createConfetti();
     clearInterval(timer);
     return;
   }

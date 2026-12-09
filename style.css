@@ -201,6 +201,21 @@ body {
 /* Chegou o dia */
 .arrived .num { background: var(--accent); }
 
+/* ---------- Confete (criado pelo script.js quando a contagem zera) ---------- */
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.confetti span {
+  position: absolute; top: -20px; border-radius: 2px; opacity: .9;
+  animation: confetti-fall 4s linear infinite;
+  animation-fill-mode: backwards;
+}
+@keyframes confetti-fall {
+  from { transform: translate(0, 0) rotate(0); }
+  to   { transform: translate(var(--sway), calc(100vh + 40px)) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}
+
 /* ---------- Modo noite (19h às 6h, ligado pelo script.js) ---------- */
 body { transition: color .8s; }
 .ticket { transition: background .8s, box-shadow .8s; }
