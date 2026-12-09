@@ -23,7 +23,7 @@ A data e o horário ficam no começo do `script.js`:
 const TARGET = new Date("2027-09-10T08:25:00-03:00");
 ```
 
-O `-03:00` é o fuso de Brasília. Se mudar a data, atualize também os textos em `index.html` (destino e campo "EMBARQUE").
+O `-03:00` é o fuso de Brasília. É só mudar aqui: a página preenche sozinha a data do destino e o campo "EMBARQUE" a partir dela.
 
 ## Arquivos
 

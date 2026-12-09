@@ -126,6 +126,20 @@ function updateProgress(p) {
   els.pct.textContent = pct;
 }
 
+// Escreve data e horário da viagem a partir de TARGET (sempre no horário de Brasília)
+function fillTarget() {
+  const tz = { timeZone: "America/Sao_Paulo" };
+  const date = TARGET
+    .toLocaleDateString("pt-BR", { ...tz, day: "2-digit", month: "short", year: "numeric" })
+    .replace(/\./g, "")
+    .replace(/ de /g, " ")
+    .toUpperCase();
+  const time = TARGET.toLocaleTimeString("pt-BR", { ...tz, hour: "2-digit", minute: "2-digit" });
+  document.getElementById("target-date").textContent = `${date} · ${time}`;
+  document.getElementById("target-time").textContent = time;
+}
+
+fillTarget();
 createStars();
 const timer = setInterval(tick, 1000);
 tick();
