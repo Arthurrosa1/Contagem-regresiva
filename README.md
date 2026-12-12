@@ -4,12 +4,13 @@ Projeto pessoal: uma página simples que faz a contagem regressiva para a minha 
 
 ## O que tem na página
 
-- Contagem de dias, horas, minutos e segundos no estilo de painel de aeroporto
+- Contagem de semanas, dias, horas, minutos e segundos no estilo de painel de aeroporto
 - Visual de cartão de embarque, com portão, assentos (46A e 46B) e horário de embarque
 - Céu animado com nuvens e um avião cruzando a tela
 - Barra de rota que mostra quanto do caminho até a viagem já foi percorrido
 - Mensagens que mudam conforme a data se aproxima
 - Layout que se adapta ao celular
+- Modo dark 
 
 ## Como usar
 
